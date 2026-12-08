@@ -48,11 +48,11 @@ module Program =
         let savedTickets = Storage.loadSavedTickets ()
 
         let mutable allCharts =
-            BookingEngine.createAllShowtimeCharts
-                BookingEngine.availableShowtimes
-                BookingEngine.totalRows
-                BookingEngine.totalCols
-            |> BookingEngine.applySavedTickets savedTickets
+            ChartManager.createAllShowtimeCharts
+                ChartManager.availableShowtimes
+                ChartManager.totalRows
+                ChartManager.totalCols
+            |> ChartManager.applySavedTickets savedTickets
 
         let lblTitle =
             new Label(
@@ -144,7 +144,7 @@ module Program =
                 Font = fontRegular
             )
 
-        BookingEngine.availableShowtimes
+        ChartManager.availableShowtimes
         |> List.iter (fun s -> cmbShowtime.Items.Add(s) |> ignore)
 
         cmbShowtime.SelectedIndex <- 0
@@ -164,7 +164,7 @@ module Program =
                 Location = Point(20, 177),
                 Size = Size(120, 27),
                 Minimum = 1M,
-                Maximum = decimal BookingEngine.totalRows,
+                Maximum = decimal ChartManager.totalRows,
                 Value = 1M,
                 Font = fontRegular
             )
@@ -182,7 +182,7 @@ module Program =
                 Location = Point(165, 177),
                 Size = Size(120, 27),
                 Minimum = 1M,
-                Maximum = decimal BookingEngine.totalCols,
+                Maximum = decimal ChartManager.totalCols,
                 Value = 1M,
                 Font = fontRegular
             )
@@ -232,7 +232,7 @@ module Program =
         grpBooking.Controls.Add(lblLastTicket)
 
         let seatButtons =
-            Array2D.init BookingEngine.totalRows BookingEngine.totalCols (fun rIdx cIdx ->
+            Array2D.init ChartManager.totalRows ChartManager.totalCols (fun rIdx cIdx ->
                 let r = rIdx + 1
                 let c = cIdx + 1
 
@@ -249,7 +249,7 @@ module Program =
                     numCol.Value <- decimal c
 
                     let currentShowChart =
-                        BookingEngine.getChartForShowtime (getSelectedShowtime ()) allCharts
+                        ChartManager.getChartForShowtime (getSelectedShowtime ()) allCharts
 
                     let seatOpt =
                         currentShowChart
@@ -277,7 +277,7 @@ module Program =
 
         let refreshUI () =
             let selectedShow = getSelectedShowtime ()
-            let currentShowChart = BookingEngine.getChartForShowtime selectedShow allCharts
+            let currentShowChart = ChartManager.getChartForShowtime selectedShow allCharts
 
             grpSeats.Text <- sprintf "Seat Layout — %s" selectedShow
 
@@ -293,8 +293,8 @@ module Program =
                     btn.BackColor <- Color.LightCoral
                     btn.Text <- sprintf "R%d-C%d\nBooked" r c)
 
-            let freeCount = BookingEngine.countAvailable currentShowChart
-            let bookedCount = BookingEngine.countReserved currentShowChart
+            let freeCount = ChartManager.countAvailable currentShowChart
+            let bookedCount = ChartManager.countReserved currentShowChart
 
             lblStats.Text <-
                 sprintf "[%s]   Available Seats: %d   |   Reserved Seats: %d" selectedShow freeCount bookedCount
